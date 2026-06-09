@@ -1,8 +1,13 @@
+import * as Google from 'expo-auth-session/providers/google';
 import { Image } from 'expo-image';
 import { Href, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import * as WebBrowser from 'expo-web-browser';
 import { useEffect, useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
+
+WebBrowser.maybeCompleteAuthSession();
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -16,17 +21,39 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { MobileAuthField } from '@/components/auth/mobile-auth-field';
 import { MobileScreenBackground } from '@/components/ui/mobile-screen-background';
 import { Pressable3D } from '@/components/ui/pressable-3d';
-import { HARDCODED_CREDENTIALS } from '@/constants/auth';
+import { DEMO_BACKEND_CREDENTIALS } from '@/constants/auth';
 import { SpruhaColors } from '@/constants/spruha-theme';
 import { Spacing } from '@/constants/theme';
 import { useAuth } from '@/contexts/auth-context';
 
 export default function LoginScreen() {
   const router = useRouter();
-  const { login, error, clearError } = useAuth();
-  const [email, setEmail] = useState('');
+  const { login, loginWithGoogle, error, clearError } = useAuth();
+  const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isGoogleLoading, setIsGoogleLoading] = useState(false);
+
+  const [, googleResponse, googlePrompt] = Google.useIdTokenAuthRequest({
+    clientId: process.env.EXPO_PUBLIC_GOOGLE_CLIENT_ID ?? '',
+  });
+
+  useEffect(() => {
+    if (googleResponse?.type === 'success') {
+      const idToken = googleResponse.params.id_token;
+      if (idToken) {
+        setIsGoogleLoading(true);
+        loginWithGoogle(idToken).then((success) => {
+          setIsGoogleLoading(false);
+          if (success) {
+            router.replace('/record' as Href);
+          }
+        });
+      }
+    } else if (googleResponse?.type === 'error') {
+      clearError();
+    }
+  }, [googleResponse]);
 
   const heroY = useSharedValue(28);
   const heroOpacity = useSharedValue(0);
@@ -50,10 +77,10 @@ export default function LoginScreen() {
     transform: [{ translateY: sheetY.value }],
   }));
 
-  const handleLogin = () => {
+  const handleLogin = async () => {
     clearError();
     setIsSubmitting(true);
-    const success = login(email.trim(), password);
+    const success = await login(username.trim(), password);
     setIsSubmitting(false);
     if (success) {
       router.replace('/record' as Href);
@@ -97,10 +124,10 @@ export default function LoginScreen() {
                 autoCapitalize="none"
                 autoCorrect={false}
                 editable={!isSubmitting}
-                label="Email"
-                onChangeText={setEmail}
-                placeholder="Enter your email"
-                value={email}
+                label="Username"
+                onChangeText={setUsername}
+                placeholder="Enter your username"
+                value={username}
               />
               <MobileAuthField
                 autoCapitalize="none"
@@ -113,7 +140,7 @@ export default function LoginScreen() {
               />
 
               <Pressable3D
-                disabled={!email || !password}
+                disabled={!username || !password}
                 label="Sign In"
                 loading={isSubmitting}
                 onPress={handleLogin}
@@ -123,8 +150,41 @@ export default function LoginScreen() {
                 <Text style={styles.forgotText}>Forgot password?</Text>
               </Pressable>
 
+              <View style={styles.divider}>
+                <View style={styles.dividerLine} />
+                <Text style={styles.dividerText}>or</Text>
+                <View style={styles.dividerLine} />
+              </View>
+
+              <Pressable
+                disabled={isGoogleLoading || isSubmitting}
+                onPress={() => googlePrompt()}
+                style={({ pressed }) => [
+                  styles.googleButton,
+                  pressed && styles.pressed,
+                  (isGoogleLoading || isSubmitting) && styles.googleButtonDisabled,
+                ]}>
+                {isGoogleLoading ? (
+                  <ActivityIndicator color={SpruhaColors.primary} size="small" />
+                ) : (
+                  <>
+                    <MaterialCommunityIcons name="google" size={20} color="#DB4437" />
+                    <Text style={styles.googleButtonText}>Continue with Google</Text>
+                  </>
+                )}
+              </Pressable>
+
+              <Pressable
+                style={styles.createAccountLink}
+                onPress={() => router.push('/register' as Href)}>
+                <Text style={styles.createAccountText}>
+                  No account yet?{' '}
+                  <Text style={styles.createAccountTextBold}>Create one</Text>
+                </Text>
+              </Pressable>
+
               <Text style={styles.demoText}>
-                Demo · {HARDCODED_CREDENTIALS.username} / {HARDCODED_CREDENTIALS.password}
+                Backend · {DEMO_BACKEND_CREDENTIALS.username} / {DEMO_BACKEND_CREDENTIALS.password}
               </Text>
             </Animated.View>
           </View>
@@ -241,6 +301,53 @@ const styles = StyleSheet.create({
     color: SpruhaColors.primary,
     fontSize: 14,
     fontWeight: '600',
+  },
+  divider: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginVertical: Spacing.three,
+    gap: Spacing.two,
+  },
+  dividerLine: {
+    flex: 1,
+    height: 1,
+    backgroundColor: SpruhaColors.border,
+  },
+  dividerText: {
+    color: SpruhaColors.textMuted,
+    fontSize: 13,
+    fontWeight: '500',
+  },
+  googleButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: Spacing.two,
+    borderWidth: 1.5,
+    borderColor: SpruhaColors.border,
+    borderRadius: 14,
+    paddingVertical: 14,
+    backgroundColor: SpruhaColors.white,
+  },
+  googleButtonDisabled: {
+    opacity: 0.6,
+  },
+  googleButtonText: {
+    color: SpruhaColors.text,
+    fontSize: 15,
+    fontWeight: '600',
+  },
+  createAccountLink: {
+    alignSelf: 'center',
+    padding: Spacing.two,
+  },
+  createAccountText: {
+    color: SpruhaColors.textMuted,
+    fontSize: 14,
+  },
+  createAccountTextBold: {
+    color: SpruhaColors.primary,
+    fontWeight: '700',
   },
   demoText: {
     textAlign: 'center',
