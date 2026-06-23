@@ -126,7 +126,9 @@ export default function RegisterScreen() {
                 <View style={styles.successBox}>
                   <Text style={styles.successTitle}>Account created!</Text>
                   <Text style={styles.successBody}>
-                    Check your email and click the confirmation link before signing in.
+                    We sent a confirmation link to{' '}
+                    <Text style={styles.successEmail}>{email}</Text>. Click it
+                    to activate your account before signing in.
                   </Text>
                   <Pressable3D
                     label="Go to Sign In"
@@ -347,6 +349,10 @@ const styles = StyleSheet.create({
     color: SpruhaColors.textMuted,
     textAlign: 'center',
     lineHeight: 22,
+  },
+  successEmail: {
+    fontWeight: '700',
+    color: SpruhaColors.text,
   },
   signInLink: {
     alignSelf: 'center',

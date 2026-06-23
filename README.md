@@ -1,57 +1,77 @@
-# Welcome to your Expo app 👋
+# TiKozeLakay Mobile
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+React Native app built with Expo SDK 55.
 
-## Get started
+## Prerequisites
 
-1. Install dependencies
+- Node.js 18+
+- [Expo Go](https://expo.dev/go) on your phone (for QR code testing), or Android/iOS emulator
+- The [TiKozeLakay backend](https://github.com/OxxAIDupuyRony/TiKozeLakayBackend) running locally
 
-   ```bash
-   npm install
-   ```
+## Setup
 
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+### 1. Install dependencies
 
 ```bash
-npm run reset-project
+npm install
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+### 2. Configure environment
 
-### Other setup steps
+Create a `.env` file at the project root:
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+```env
+EXPO_PUBLIC_API_URL=http://YOUR_MACHINE_IP:8000/api
+EXPO_PUBLIC_GOOGLE_CLIENT_ID=your_google_web_client_id
+```
 
-## Learn more
+Replace `YOUR_MACHINE_IP` with your local IP address:
 
-To learn more about developing your project with Expo, look at the following resources:
+```bash
+# Mac
+ipconfig getifaddr en0
+```
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+### 3. Start the backend
 
-## Join the community
+See the [backend repo](https://github.com/OxxAIDupuyRony/TiKozeLakayBackend) for setup instructions. It must be running on port `8000` before launching the app.
 
-Join our community of developers creating universal apps.
+### 4. Start the app
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
-# TiKozeLakay_Mobile
+```bash
+npx expo start
+```
+
+Then:
+- Press `a` to open on Android emulator
+- Press `i` to open on iOS simulator
+- Scan the QR code with Expo Go on a physical device (must be on the same Wi-Fi as your machine)
+
+## Building an APK for testing
+
+```bash
+eas build --profile preview --platform android
+```
+
+Before building, update `eas.json` → `build.preview.env.EXPO_PUBLIC_API_URL` to point to your backend.
+
+The build runs on Expo's servers and produces a shareable download link.
+
+## Project structure
+
+```
+src/
+  app/          # Screens (file-based routing via expo-router)
+  components/   # Reusable UI components
+  contexts/     # Auth context
+  services/     # API calls
+  constants/    # Theme, colors, config
+  utils/        # Token storage
+```
+
+## Demo credentials (local backend only)
+
+```
+Username: super
+Password: admin@pass
+```

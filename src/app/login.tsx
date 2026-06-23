@@ -146,7 +146,7 @@ export default function LoginScreen() {
                 onPress={handleLogin}
               />
 
-              <Pressable style={styles.forgotLink}>
+              <Pressable style={styles.forgotLink} onPress={() => router.push('/forgot-password' as Href)}>
                 <Text style={styles.forgotText}>Forgot password?</Text>
               </Pressable>
 

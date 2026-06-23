@@ -61,6 +61,20 @@ export async function loginWithGoogle(idToken: string) {
   });
 }
 
+export async function forgotPassword(email: string) {
+  return apiRequest<{ message: string }>('/auth/forget-password', {
+    method: 'POST',
+    body: { email },
+  });
+}
+
+export async function resetPassword(token: string, newPassword: string) {
+  return apiRequest<{ message: string }>('/auth/reset-password', {
+    method: 'POST',
+    body: { token, nouveau_mot_de_passe: newPassword },
+  });
+}
+
 export async function registerUser(payload: {
   firstName: string;
   lastName: string;
